@@ -23,7 +23,14 @@ from backend.models import (
 from backend.storage import LocalStorage
 from backend.templates import get_preset_templates
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+def _resolve_frontend_dir() -> Path:
+    repo_frontend = Path(__file__).resolve().parent.parent / "frontend"
+    if repo_frontend.exists():
+        return repo_frontend
+    return Path(__file__).resolve().parent / "frontend"
+
+
+FRONTEND_DIR = _resolve_frontend_dir()
 
 
 class GarminLoginRequest(BaseModel):

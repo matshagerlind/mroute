@@ -8,5 +8,5 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 }
 
-Write-Host "Starting mroute at http://127.0.0.1:8000"
-uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+Write-Host "Starting mroute..."
+uv run mroute --reload

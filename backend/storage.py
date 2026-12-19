@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -8,9 +9,19 @@ from typing import Optional
 from backend.models import UserSettings, Workout, WorkoutCreate
 
 
+def _default_data_dir() -> Path:
+    env_dir = os.environ.get("MROUTE_DATA_DIR")
+    if env_dir:
+        return Path(env_dir).expanduser()
+    repo_root = Path(__file__).resolve().parent.parent
+    if (repo_root / "pyproject.toml").exists() or (repo_root / "data").exists():
+        return repo_root / "data"
+    return Path.home() / ".mroute" / "data"
+
+
 class LocalStorage:
     def __init__(self, base_dir: Path | None = None) -> None:
-        self.base_dir = base_dir or (Path(__file__).resolve().parent.parent / "data")
+        self.base_dir = base_dir or _default_data_dir()
         self.workouts_dir = self.base_dir / "workouts"
         self.settings_path = self.base_dir / "settings.json"
         self.workouts_dir.mkdir(parents=True, exist_ok=True)

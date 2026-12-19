@@ -51,69 +51,77 @@ It also ships with a built-in **Model Context Protocol (MCP)** server so AI codi
 
 ## Quick Start
 
-### Prerequisites
+### Option A: One-Command Install (Recommended)
 
-- **Linux**, **macOS**, or **Windows**
-- **Python 3.11 – 3.13** *(automatically installed and managed when using [`uv`](https://docs.astral.sh/uv/))*
+Works identically on **Linux**, **macOS**, and **Windows**—no manual Python or virtual environment setup needed.
 
-### 1. Clone the repository
+1. **Install [`uv`](https://docs.astral.sh/uv/)** (one-time, if you don't already have it):
+
+   **Linux / macOS:**
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   **Windows (PowerShell):**
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   *(Restart your terminal after installing `uv`.)*
+
+2. **Install `mroute`:**
+   ```bash
+   uv tool install git+https://github.com/matshagerlind/mroute.git
+   ```
+
+3. **Run it from anywhere:**
+   ```bash
+   mroute
+   ```
+
+   `mroute` starts the local server and **automatically opens [http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
+
+   Useful CLI flags:
+   - `mroute --port 8080` — use a custom port
+   - `mroute --no-browser` — start without opening a browser tab
+   - `mroute mcp` — run the stdio MCP server
+   - `uv tool upgrade mroute` — update to the latest version
+
+---
+
+### Option B: Clone & Double-Click Launcher
+
+If you want to hack on the code or run directly from a cloned folder:
 
 ```bash
 git clone https://github.com/matshagerlind/mroute.git
 cd mroute
 ```
 
-### 2. Install `uv` (Recommended)
+- **Linux / macOS:** run `./start.sh`
+- **Windows:** double-click `start.bat` (or run `.\start.ps1` in PowerShell)
 
-**Linux / macOS:**
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-**Windows (PowerShell):**
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-> **Note:** Restart your terminal after installing `uv` so it is available on your `PATH`.
-
-### 3. Launch mroute
-
-**Linux / macOS:**
-```bash
-./start.sh
-```
-
-**Windows (PowerShell):**
-```powershell
-.\start.ps1
-```
-
-**Manual start (any OS):**
-```bash
-uv sync
-uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
+The launcher automatically installs `uv` if needed, syncs dependencies, starts the server, and opens the app in your browser.
 
 <details>
-<summary><strong>Alternative setup using standard <code>pip</code> + <code>venv</code> (without <code>uv</code>)</strong></summary>
+<summary><strong>Option C: Install with standard <code>pip</code> (without <code>uv</code>)</strong></summary>
+
+Requires Python **3.11 – 3.13**:
 
 **Linux / macOS:**
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install .
-uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+pip install git+https://github.com/matshagerlind/mroute.git
+mroute
 ```
 
 **Windows (PowerShell):**
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install .
-uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+pip install git+https://github.com/matshagerlind/mroute.git
+mroute
 ```
 
 </details>
@@ -132,7 +140,10 @@ uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 - OAuth session tokens are cached locally:
   - **Linux / macOS:** `~/.mroute/garmin_tokens`
   - **Windows:** `%USERPROFILE%\.mroute\garmin_tokens`
-- Your workouts (`data/workouts/*.json`) and FTP settings (`data/settings.json`) stay local and are excluded from Git via `.gitignore`.
+- Your workouts and FTP settings stay local:
+  - When installed globally (`uv tool install` / `pip`): stored in `~/.mroute/data` (`%USERPROFILE%\.mroute\data` on Windows)
+  - When run from a cloned repo: stored in `./data` (excluded from Git via `.gitignore`)
+  - Override anytime via the `MROUTE_DATA_DIR` environment variable
 
 ---
 
@@ -179,6 +190,7 @@ A workspace-scoped plugin is included at `.agents/plugins/mroute/mcp_config.json
 ```text
 mroute/
 ├── backend/
+│   ├── cli.py              # CLI entry point (`mroute`, `mroute mcp`) with auto-open browser
 │   ├── main.py             # FastAPI application & REST API endpoints
 │   ├── mcp_server.py       # Stdio MCP server for AI agents
 │   ├── models.py           # Pydantic schemas for workouts, steps & settings
@@ -194,7 +206,8 @@ mroute/
 ├── tests/                  # Pytest suite (API, FIT export, Garmin DTO, MCP, metrics)
 ├── .agents/plugins/mroute/ # Workspace-scoped MCP plugin config
 ├── start.sh                # One-command launcher (Linux / macOS)
-├── start.ps1               # One-command launcher (Windows PowerShell)
+├── start.bat               # Double-click launcher (Windows)
+├── start.ps1               # PowerShell launcher (Windows)
 └── pyproject.toml          # Project metadata & dependencies
 ```
 
