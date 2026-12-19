@@ -1,0 +1,1130 @@
+:root {
+  color-scheme: dark;
+
+  /* Garmin Connect Web Balanced Dark Slate-Charcoal Palette */
+  --bg: #181b20;
+  --sidebar-bg: #1e2228;
+  --topbar-bg: #20242b;
+  --surface: #22262e;
+  --surface-2: #2a2f39;
+  --surface-3: #333945;
+  --input-bg: #1a1e24;
+  --border: #333945;
+  --border-strong: #434b5a;
+
+  --text: #f1f4f8;
+  --muted: #adb6c4;
+  --muted-2: #8691a2;
+
+  --garmin-blue: #007cc3;
+  --garmin-blue-hover: #1490d8;
+  --garmin-cyan: #22b1eb;
+  --danger: #ef5350;
+  --success: #34c759;
+
+  /* Garmin Connect Power Zones */
+  --z1: #96a0ae;
+  --z2: #1fa0ff;
+  --z3: #34c759;
+  --z4: #f5a623;
+  --z5: #ef5350;
+  --z6: #bc5ccf;
+
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Remove clunky native number spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Slim scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3d4452;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #525b6d;
+}
+
+/* Topbar — Garmin Connect header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 54px;
+  padding: 0 1.25rem;
+  background: var(--topbar-bg);
+  border-top: 2px solid var(--garmin-blue);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  user-select: none;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.inline-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color 0.12s;
+}
+
+.inline-setting:hover {
+  border-color: var(--border-strong);
+}
+
+.inline-setting:focus-within {
+  border-color: var(--garmin-cyan);
+}
+
+.inline-setting input {
+  width: 38px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
+.inline-setting .unit {
+  color: var(--muted-2);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.garmin-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 0.35rem;
+  border-left: 1px solid var(--border);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  flex-shrink: 0;
+}
+
+.status-dot.connected {
+  background: var(--success);
+}
+
+.status-dot.disconnected {
+  background: var(--muted-2);
+}
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 284px 1fr;
+  min-height: calc(100vh - 54px);
+}
+
+/* Sidebar — Garmin Connect left navigation */
+.sidebar {
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0 0.35rem;
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
+}
+
+.workout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.workout-item:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.workout-item.active {
+  background: rgba(0, 124, 195, 0.18);
+  border-color: rgba(34, 177, 235, 0.45);
+  box-shadow: inset 3px 0 0 var(--garmin-cyan);
+}
+
+.workout-item-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.workout-item-title {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workout-item.active .workout-item-title {
+  color: #ffffff;
+}
+
+.workout-item-meta {
+  font-size: 0.71rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.synced-badge {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.workout-item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mini-sparkline {
+  display: block;
+  opacity: 0.85;
+}
+
+.workout-item:hover .mini-sparkline,
+.workout-item.active .mini-sparkline {
+  opacity: 1;
+}
+
+.workout-item .js-del-saved {
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+
+.workout-item:hover .js-del-saved,
+.workout-item:focus-within .js-del-saved {
+  opacity: 1;
+}
+
+.empty-hint {
+  font-size: 0.78rem;
+  color: var(--muted-2);
+  padding: 0.65rem 0.7rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
+
+/* Workspace */
+.workspace {
+  padding: 1.25rem 1.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.workout-header-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.workout-meta {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.title-input {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  padding: 0.22rem 0.45rem;
+  margin-left: -0.45rem;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.title-input:hover,
+.desc-input:hover {
+  background: var(--surface-2);
+}
+
+.title-input:focus,
+.desc-input:focus {
+  outline: none;
+  border-color: var(--garmin-cyan);
+  background: var(--bg);
+}
+
+.desc-input {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.83rem;
+  padding: 0.18rem 0.45rem;
+  margin-left: -0.45rem;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.title-input::placeholder,
+.desc-input::placeholder {
+  color: var(--muted-2);
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sync-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px 3px 3px 0.65rem;
+}
+
+.schedule-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.schedule-toggle input[type="checkbox"] {
+  accent-color: var(--garmin-blue);
+  cursor: pointer;
+  margin: 0;
+}
+
+.sync-group input[type="date"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-xs);
+  height: 28px;
+  padding: 0 0.45rem;
+  font-size: 0.77rem;
+  outline: none;
+}
+
+.sync-group input[type="date"]:focus {
+  border-color: var(--garmin-cyan);
+}
+
+.sync-group .btn {
+  height: 28px;
+  padding: 0 0.75rem;
+}
+
+/* Metrics & Chart — Garmin Connect telemetry strip */
+.metrics-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.metric + .metric {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--border);
+}
+
+.metric-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.metric-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+/* Garmin-style legend with color swatches */
+.zone-legend {
+  display: flex;
+  gap: 0.65rem;
+  margin-left: auto;
+  align-items: center;
+}
+
+.z-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  padding: 0;
+}
+
+.z-chip::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.z1::before { background: var(--z1); }
+.z2::before { background: var(--z2); }
+.z3::before { background: var(--z3); }
+.z4::before { background: var(--z4); }
+.z5::before { background: var(--z5); }
+.z6::before { background: var(--z6); }
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 224px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+#powerChart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-bar {
+  cursor: pointer;
+  transition: fill-opacity 0.1s;
+}
+
+.chart-bar:hover {
+  fill-opacity: 1;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #22262e;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--garmin-cyan);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 10;
+  min-width: 184px;
+}
+
+.tt-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  color: #ffffff;
+}
+
+.tt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.tt-zone {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--muted);
+}
+
+.tt-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tt-muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Builder — Garmin Connect Workout Steps */
+.builder-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-toolbar h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.add-buttons {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.blocks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.step-card {
+  display: grid;
+  grid-template-columns: 112px minmax(120px, 1fr) 118px 206px 142px 104px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--garmin-blue);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.step-card:hover {
+  border-color: var(--border-strong);
+  background: #303642;
+}
+
+.step-card.highlight {
+  outline: 1px solid var(--garmin-cyan);
+  background: #2b3542;
+}
+
+/* Garmin Connect Workout Step Left Stripes */
+.step-card[data-step-type="warmup"] { border-left-color: #ef5350; }
+.step-card[data-step-type="interval"] { border-left-color: #1fa0ff; }
+.step-card[data-step-type="recovery"] { border-left-color: #96a0ae; }
+.step-card[data-step-type="cooldown"] { border-left-color: #34c759; }
+.step-card[data-step-type="rest"] { border-left-color: #788292; }
+
+.repeat-card {
+  background: #1d2128;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--garmin-blue);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.repeat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.repeat-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-size: 0.82rem;
+}
+
+.repeat-ico {
+  display: inline-flex;
+  color: var(--garmin-cyan);
+}
+
+.repeat-sub {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.repeat-children {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid rgba(0, 124, 195, 0.4);
+}
+
+.ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.input-unit-box {
+  display: inline-flex;
+  align-items: center;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  height: 30px;
+  padding-right: 0.38rem;
+  transition: border-color 0.12s;
+}
+
+.input-unit-box:hover {
+  border-color: #5b6578;
+}
+
+.input-unit-box:focus-within {
+  border-color: var(--garmin-cyan);
+}
+
+.input-unit-box .ctrl-input {
+  border: none;
+  background: transparent;
+  height: 100%;
+  padding: 0 0.28rem 0 0.35rem;
+  width: 36px;
+}
+
+.unit-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-2);
+  user-select: none;
+}
+
+.cad-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted-2);
+  letter-spacing: 0.03em;
+}
+
+.cad-sep {
+  color: var(--muted-2);
+}
+
+.ctrl-input,
+.ctrl-select {
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-family: inherit;
+  border-radius: var(--radius-xs);
+  height: 30px;
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.ctrl-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.45rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23adb6c4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.45rem center;
+  cursor: pointer;
+}
+
+.ctrl-input:hover,
+.ctrl-select:hover {
+  border-color: #5b6578;
+}
+
+.ctrl-input:focus,
+.ctrl-select:focus {
+  border-color: var(--garmin-cyan);
+}
+
+.ctrl-input.num-sm {
+  width: 44px;
+  text-align: right;
+}
+
+.ctrl-input.num-md {
+  width: 56px;
+  text-align: right;
+}
+
+.js-name {
+  min-width: 0;
+  width: 100%;
+}
+
+.watts-preview {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 54px;
+  text-align: right;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.step-card .row-actions {
+  opacity: 0.65;
+  transition: opacity 0.12s;
+}
+
+.step-card:hover .row-actions,
+.step-card:focus-within .row-actions {
+  opacity: 1;
+}
+
+/* Buttons — Native Garmin Connect style */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0 0.85rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--surface-2);
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s;
+}
+
+.btn-ico {
+  flex-shrink: 0;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  height: 28px;
+  padding: 0 0.62rem;
+  font-size: 0.74rem;
+}
+
+.btn-primary {
+  background: var(--garmin-blue);
+  border-color: var(--garmin-blue);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--garmin-blue-hover);
+  border-color: var(--garmin-blue-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: #ffffff;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: #525252;
+}
+
+.btn-accent {
+  background: rgba(0, 124, 195, 0.12);
+  border-color: rgba(0, 163, 224, 0.42);
+  color: var(--garmin-cyan);
+}
+.btn-accent:hover:not(:disabled) {
+  background: rgba(0, 124, 195, 0.22);
+  border-color: var(--garmin-cyan);
+  color: #ffffff;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: #555555;
+  color: #ffffff;
+}
+
+.btn-danger {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  color: #ffffff;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #e53935;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: var(--radius-xs);
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+.icon-btn:hover {
+  color: #ffffff;
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+}
+.icon-btn.danger:hover {
+  color: #ef5350;
+  background: rgba(229, 57, 53, 0.14);
+  border-color: rgba(229, 57, 53, 0.35);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.76);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1rem;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--garmin-blue);
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 400px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.modal-danger {
+  border-top-color: #e53935;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.modal-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 1rem;
+}
+
+.modal-note strong {
+  color: #ffffff;
+}
+
+.modal-note code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.08rem 0.32rem;
+  font-size: 0.75rem;
+  color: #e6e6e6;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input {
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.field input:focus {
+  border-color: var(--garmin-cyan);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.modal-error {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  background: rgba(229, 57, 53, 0.14);
+  border: 1px solid rgba(229, 57, 53, 0.45);
+  border-radius: var(--radius-sm);
+  color: #ff8a80;
+  font-size: 0.8rem;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  z-index: 60;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--garmin-blue);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.95rem;
+  font-size: 0.82rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1120px) {
+  .step-card {
+    grid-template-columns: 112px 1fr auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .workspace {
+    padding: 1rem;
+  }
+  .metric + .metric {
+    padding-left: 0;
+    border-left: none;
+  }
+  .step-card {
+    grid-template-columns: 1fr 1fr;
+  }
+}

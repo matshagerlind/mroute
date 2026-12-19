@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mroute — Cycling Workout Builder &amp; Garmin Sync</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 17.5 L7.5 7.5 L12 13.5 L16.5 6.5 L21 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="21" cy="16" r="2" fill="#00a3e0" />
+        </svg>
+      </span>
+      <h1 class="brand-wordmark">mroute</h1>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="inline-setting" title="Your Functional Threshold Power in Watts">
+        <span>FTP</span>
+        <input id="ftpInput" type="number" min="50" max="600" step="1" value="250" />
+        <span class="unit">W</span>
+      </label>
+
+      <label class="inline-setting" title="ERG target band (± watts around target so Garmin watch holds exact midpoint)">
+        <span>ERG ±</span>
+        <input id="tolInput" type="number" min="0" max="50" step="1" value="3" />
+        <span class="unit">W</span>
+      </label>
+
+      <div id="garminStatusArea" class="garmin-status">
+        <button id="garminConnectBtn" class="btn btn-outline">
+          <span class="status-dot disconnected"></span>
+          Connect Garmin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="sidebar-section">
+        <div class="sidebar-header">
+          <h2>My Workouts</h2>
+          <button id="newWorkoutBtn" class="btn btn-sm btn-primary">
+            <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+        <div id="savedWorkoutsList" class="workout-list">
+          <div class="empty-hint">No saved workouts yet. Pick a template below or build one!</div>
+        </div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-header">
+          <h2>Preset Templates</h2>
+        </div>
+        <div id="templatesList" class="workout-list"></div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <section class="card workout-header-card">
+        <div class="workout-meta">
+          <input id="workoutName" class="title-input" type="text" placeholder="Workout Name (e.g. Sweet Spot 3×10m)" />
+          <input id="workoutDesc" class="desc-input" type="text" placeholder="Optional notes or focus cues..." />
+        </div>
+
+        <div class="action-bar">
+          <button id="saveBtn" class="btn btn-secondary">
+            <svg class="btn-ico" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2.5h8.2L13.5 4.8V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 2.5v3.5h5V2.5M5 13.5v-4h6v4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            <span>Save</span>
+          </button>
+
+          <div class="sync-group">
+            <label class="schedule-toggle" title="Schedule on Garmin Calendar so it appears on your watch immediately">
+              <input id="scheduleEnabled" type="checkbox" checked />
+              <span>Schedule</span>
+            </label>
+            <input id="scheduleDate" type="date" />
+            <button id="syncGarminBtn" class="btn btn-primary">
+              <svg class="btn-ico" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8a5 5 0 0 1-8.8 3.2M3 8a5 5 0 0 1 8.8-3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.8 2.2v2.7H9.1M4.2 13.8v-2.7h2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="btn-label">Sync to Garmin</span>
+            </button>
+          </div>
+
+          <button id="downloadFitBtn" class="btn btn-outline" title="Download .fit workout file as fallback">
+            <svg class="btn-ico" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>.fit</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card chart-card">
+        <div class="metrics-strip">
+          <div class="metric">
+            <span class="metric-label">Duration</span>
+            <span id="metricDuration" class="metric-value">00:00</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Est. TSS</span>
+            <span id="metricTss" class="metric-value">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">IF</span>
+            <span id="metricIf" class="metric-value">0.00</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">NP</span>
+            <span id="metricNp" class="metric-value">0 W</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Avg Power</span>
+            <span id="metricAvg" class="metric-value">0 W</span>
+          </div>
+          <div class="zone-legend">
+            <span class="z-chip z1">Z1</span>
+            <span class="z-chip z2">Z2</span>
+            <span class="z-chip z3">Z3</span>
+            <span class="z-chip z4">Z4</span>
+            <span class="z-chip z5">Z5</span>
+            <span class="z-chip z6">Z6</span>
+          </div>
+        </div>
+
+        <div class="chart-container" id="chartContainer">
+          <svg id="powerChart"></svg>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </section>
+
+      <section class="card builder-card">
+        <div class="builder-toolbar">
+          <h2>Workout Blocks</h2>
+          <div class="add-buttons">
+            <button class="btn btn-sm btn-outline" data-add-step="warmup">+ Warm Up</button>
+            <button class="btn btn-sm btn-outline" data-add-step="interval">+ Interval</button>
+            <button class="btn btn-sm btn-outline" data-add-step="recovery">+ Recovery</button>
+            <button class="btn btn-sm btn-outline" data-add-step="cooldown">+ Cool Down</button>
+            <button id="addRepeatBtn" class="btn btn-sm btn-accent">+ Repeat Group</button>
+          </div>
+        </div>
+
+        <div id="blocksList" class="blocks-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Garmin Login Modal -->
+  <div id="garminModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Connect Garmin Connect</h3>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-note">
+        Credentials are sent directly to Garmin SSO from your local machine. OAuth tokens are cached locally in <code>~/.mroute/garmin_tokens</code>.
+      </p>
+
+      <form id="garminLoginForm">
+        <label class="field">
+          <span>Garmin Email</span>
+          <input id="garminEmail" type="email" required autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>Garmin Password</span>
+          <input id="garminPassword" type="password" required autocomplete="current-password" />
+        </label>
+        <div class="modal-actions">
+          <button type="submit" id="garminLoginSubmit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+
+      <form id="garminMfaForm" class="hidden">
+        <p class="modal-note">Enter the MFA verification code sent by Garmin:</p>
+        <label class="field">
+          <span>MFA Code</span>
+          <input id="garminMfaCode" type="text" inputmode="numeric" required placeholder="123456" />
+        </label>
+        <div class="modal-actions">
+          <button type="submit" id="garminMfaSubmit" class="btn btn-primary">Verify Code</button>
+        </div>
+      </form>
+
+      <div id="garminModalError" class="modal-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Delete Workout Confirmation Modal -->
+  <div id="deleteWorkoutModal" class="modal-backdrop hidden">
+    <div class="modal modal-danger">
+      <div class="modal-header">
+        <h3>Delete Workout</h3>
+        <button id="closeDeleteModalBtn" class="icon-btn" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-note">
+        Are you sure you want to delete <strong id="deleteWorkoutName"></strong>? This cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-outline">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
