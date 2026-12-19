@@ -33,6 +33,10 @@
 
 It also ships with a built-in **Model Context Protocol (MCP)** server so AI coding assistants can inspect your FTP, create structured workouts, and push them to Garmin Connect directly from your terminal or editor.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="mroute workout builder interface showing Sweet Spot 3×10m power profile and structured blocks" width="100%" />
+</p>
+
 ---
 
 ## Features
