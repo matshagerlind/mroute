@@ -1,28 +1,60 @@
-# mroute
+<p align="center">
+  <img src="docs/banner.jpg" alt="mroute — Structured Cycling Workouts, Garmin Connect & MCP" width="100%" />
+</p>
 
-A lightweight local web app for building structured indoor cycling workouts, exporting `.fit` files, and syncing directly to **Garmin Connect** for ERG smart trainers. Also includes a built-in **MCP server** so AI assistants can create and manage workouts in your local library.
+<h1 align="center">mroute</h1>
 
-## Features
+<p align="center">
+  <strong>Local-first structured cycling workout builder for ERG smart trainers, Garmin Connect, and AI agents (MCP).</strong>
+</p>
 
-- Visual structured workout builder with warmup, interval, recovery, cooldown, rest, and repeat blocks
-- Power targets in `% FTP` or absolute `watts`, plus optional cadence ranges
-- Live metrics: total duration, average watts, Normalized Power (NP), Intensity Factor (IF), and estimated TSS
-- Built-in preset workout templates
-- Direct Garmin Connect login (with MFA support), workout upload, and calendar scheduling
-- Offline `.fit` workout export
-- Local JSON storage (no external database required)
-- Built-in MCP server (`backend.mcp_server`) for AI agent integration
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.11%20%E2%80%93%203.13-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11-3.13" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/MCP-Model%20Context%20Protocol-007CC3?style=flat-square" alt="MCP" />
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-444444?style=flat-square" alt="Linux | macOS | Windows" />
+</p>
 
-## Requirements
-
-- **Python 3.11 – 3.13** (automatically managed if you use [`uv`](https://docs.astral.sh/uv/))
-- Works on **Linux**, **macOS**, and **Windows**
+<p align="center">
+  <a href="#features">Features</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#garmin-connect-sync">Garmin Connect</a> •
+  <a href="#mcp-server">MCP Server</a> •
+  <a href="#project-structure">Architecture</a> •
+  <a href="#development">Development</a>
+</p>
 
 ---
 
-## Quick Start (Recommended: `uv`)
+## Overview
 
-`uv` handles Python and dependencies automatically on all platforms.
+**mroute** is a lightweight, self-hosted web app for designing structured indoor cycling workouts without a subscription or cloud lock-in. Build interval sessions visually in `% FTP` or absolute watts, preview real-time training metrics, export standard `.fit` workout files, or sync and schedule directly to your **Garmin Connect** calendar.
+
+It also ships with a built-in **Model Context Protocol (MCP)** server so AI coding assistants can inspect your FTP, create structured workouts, and push them to Garmin Connect directly from your terminal or editor.
+
+---
+
+## Features
+
+| Capability | Details |
+| :--- | :--- |
+| **Visual Workout Builder** | Compose warmup, interval, recovery, cooldown, rest, and nested repeat blocks with drag-free precision. |
+| **ERG Power & Cadence Targets** | Define targets in `% FTP` or absolute `watts` with configurable ERG tolerance bands (`± W`) and optional cadence ranges. |
+| **Live Training Metrics** | Automatic calculation of total duration, average watts, Normalized Power (`NP`), Intensity Factor (`IF`), and estimated `TSS`. |
+| **Preset Templates** | Built-in structured cycling templates ready to load, customize, and save. |
+| **Garmin Connect Sync** | Direct SSO login (including MFA), workout upload, and calendar scheduling straight to your Garmin device. |
+| **Offline `.fit` Export** | Generate Garmin-compatible `.fit` workout files entirely in memory for manual device transfer. |
+| **Local-First Storage** | Workouts and FTP settings are stored as plain JSON files on disk—no database or external account required. |
+| **MCP Integration** | Built-in stdio MCP server (`backend.mcp_server`) with workspace-scoped plugin config. |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Linux**, **macOS**, or **Windows**
+- **Python 3.11 – 3.13** *(automatically installed and managed when using [`uv`](https://docs.astral.sh/uv/))*
 
 ### 1. Clone the repository
 
@@ -31,7 +63,7 @@ git clone https://github.com/matshagerlind/mroute.git
 cd mroute
 ```
 
-### 2. Install `uv` (if you don't already have it)
+### 2. Install `uv` (Recommended)
 
 **Linux / macOS:**
 ```bash
@@ -43,9 +75,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-*(Restart your terminal after installing `uv` so it is on your `PATH`.)*
+> **Note:** Restart your terminal after installing `uv` so it is available on your `PATH`.
 
-### 3. Install dependencies and start the app
+### 3. Launch mroute
 
 **Linux / macOS:**
 ```bash
@@ -57,19 +89,16 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 .\start.ps1
 ```
 
-Or run manually on **any OS** (Linux, macOS, or Windows):
+**Manual start (any OS):**
 ```bash
 uv sync
 uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Open **http://127.0.0.1:8000** in your browser.
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 
----
-
-## Alternative Setup (Standard `pip` + `venv`, no `uv`)
-
-If you prefer standard Python (`3.11`, `3.12`, or `3.13`):
+<details>
+<summary><strong>Alternative setup using standard <code>pip</code> + <code>venv</code> (without <code>uv</code>)</strong></summary>
 
 **Linux / macOS:**
 ```bash
@@ -87,25 +116,47 @@ pip install .
 uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
+</details>
+
 ---
 
 ## Garmin Connect Sync
 
-1. Click **Connect Garmin** in the top bar of the web app.
-2. Sign in with your Garmin Connect credentials (MFA is supported).
-3. Credentials go directly from your machine to Garmin SSO; OAuth tokens are cached locally in:
-   - **Linux / macOS:** `~/.mroute/garmin_tokens`
-   - **Windows:** `%USERPROFILE%\.mroute\garmin_tokens`
+1. Click **Connect Garmin** in the top navigation bar.
+2. Sign in with your Garmin Connect email and password (MFA verification codes are supported).
+3. Save a workout, optionally pick a calendar date, and click **Sync to Garmin**.
 
-Your saved workouts and FTP settings are stored locally in `data/workouts/` and `data/settings.json` (git-ignored).
+### Security & Local Data
+
+- Credentials are sent **directly from your local machine** to Garmin SSO—there is no third-party relay server.
+- OAuth session tokens are cached locally:
+  - **Linux / macOS:** `~/.mroute/garmin_tokens`
+  - **Windows:** `%USERPROFILE%\.mroute\garmin_tokens`
+- Your workouts (`data/workouts/*.json`) and FTP settings (`data/settings.json`) stay local and are excluded from Git via `.gitignore`.
 
 ---
 
-## MCP Server (Optional)
+## MCP Server
 
-`mroute` includes a stdio MCP server exposing tools to list/create/update/delete workouts, read/update FTP settings, list templates, and sync workouts to Garmin Connect.
+`mroute` includes a stdio MCP server that lets AI assistants manage your workout library and Garmin sync.
 
-A workspace plugin is already included at `.agents/plugins/mroute/mcp_config.json`, so compatible agents opened in this folder automatically load the `mroute` MCP tools only for this project:
+### Available Tools
+
+| Tool | Description |
+| :--- | :--- |
+| `get_settings` | Read current FTP, ERG tolerance (`± W`), and Garmin connection status |
+| `update_settings` | Update FTP (`50–600 W`) and ERG tolerance (`0–50 W`) |
+| `list_workouts` | List saved workouts with duration, TSS, IF, NP, and Garmin sync status |
+| `list_templates` | List built-in preset cycling workout templates |
+| `get_workout` | Retrieve the full step structure and summary of a saved workout |
+| `create_workout` | Create and save a new structured cycling workout |
+| `update_workout` | Update an existing saved workout |
+| `delete_workout` | Delete a saved workout by ID |
+| `sync_workout_to_garmin` | Upload a saved workout to Garmin Connect and optionally schedule it (`YYYY-MM-DD`) |
+
+### Configuration
+
+A workspace-scoped plugin is included at `.agents/plugins/mroute/mcp_config.json`, so compatible AI agents opened in this repository automatically load the `mroute` tools **only for this folder**:
 
 ```json
 {
@@ -123,8 +174,42 @@ A workspace plugin is already included at `.agents/plugins/mroute/mcp_config.jso
 
 ---
 
-## Running Tests
+## Project Structure
+
+```text
+mroute/
+├── backend/
+│   ├── main.py             # FastAPI application & REST API endpoints
+│   ├── mcp_server.py       # Stdio MCP server for AI agents
+│   ├── models.py           # Pydantic schemas for workouts, steps & settings
+│   ├── metrics.py          # Power zone, NP, IF & TSS calculations
+│   ├── fit_exporter.py     # In-memory Garmin .fit workout encoder
+│   ├── garmin_service.py   # Garmin Connect SSO, MFA & workout sync
+│   ├── storage.py          # Local JSON file persistence
+│   └── templates.py        # Built-in cycling workout presets
+├── frontend/
+│   ├── index.html          # Single-page workout builder UI
+│   ├── app.js              # Interactive builder, charts & API client
+│   └── styles.css          # Dark-mode styling
+├── tests/                  # Pytest suite (API, FIT export, Garmin DTO, MCP, metrics)
+├── .agents/plugins/mroute/ # Workspace-scoped MCP plugin config
+├── start.sh                # One-command launcher (Linux / macOS)
+├── start.ps1               # One-command launcher (Windows PowerShell)
+└── pyproject.toml          # Project metadata & dependencies
+```
+
+---
+
+## Development
+
+Run the full test suite:
 
 ```bash
 uv run pytest
+```
+
+Run tests with verbose output:
+
+```bash
+uv run pytest -v
 ```
