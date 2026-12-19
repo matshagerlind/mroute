@@ -6,6 +6,8 @@ build-backend = "hatchling.build"
 name = "mroute"
 version = "0.1.0"
 description = "Simple local web tool to create cycling workouts and sync them to Garmin Connect / .fit for ERG smart trainers"
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "fastapi>=0.115.0",

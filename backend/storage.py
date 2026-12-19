@@ -41,6 +41,8 @@ class LocalStorage:
 
     def _workout_path(self, workout_id: str) -> Path:
         safe_id = "".join(c for c in workout_id if c.isalnum() or c in ("-", "_"))
+        if not safe_id:
+            raise ValueError("Invalid workout ID")
         return self.workouts_dir / f"{safe_id}.json"
 
     def list_workouts(self) -> list[Workout]:
@@ -55,7 +57,10 @@ class LocalStorage:
         return workouts
 
     def get_workout(self, workout_id: str) -> Optional[Workout]:
-        path = self._workout_path(workout_id)
+        try:
+            path = self._workout_path(workout_id)
+        except ValueError:
+            return None
         if not path.exists():
             return None
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -96,7 +101,10 @@ class LocalStorage:
         return existing
 
     def delete_workout(self, workout_id: str) -> bool:
-        path = self._workout_path(workout_id)
+        try:
+            path = self._workout_path(workout_id)
+        except ValueError:
+            return False
         if not path.exists():
             return False
         path.unlink()

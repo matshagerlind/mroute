@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/MCP-Model%20Context%20Protocol-007CC3?style=flat-square" alt="MCP" />
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-444444?style=flat-square" alt="Linux | macOS | Windows" />
+  <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
@@ -226,3 +227,11 @@ Run tests with verbose output:
 ```bash
 uv run pytest -v
 ```
+
+---
+
+## Disclaimer & License
+
+**mroute** is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Garmin Ltd. or its subsidiaries. **Garmin** and **Garmin Connect** are trademarks of Garmin Ltd. Garmin Connect sync relies on community-maintained unofficial client libraries (`garminconnect` / `garth`) and is provided as-is.
+
+Licensed under the [MIT License](LICENSE).

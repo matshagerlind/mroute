@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from typing import Any, Optional
@@ -150,6 +151,14 @@ class GarminService:
         self._pending_mfa_client: Optional[Garmin] = None
         self._pending_mfa_state: Optional[dict[str, Any]] = None
 
+    def _ensure_token_dir(self) -> None:
+        self.token_dir.mkdir(parents=True, exist_ok=True)
+        if os.name != "nt":
+            try:
+                os.chmod(self.token_dir, 0o700)
+            except OSError:
+                pass
+
     def _has_saved_tokens(self) -> bool:
         return self.token_dir.exists() and any(self.token_dir.iterdir())
 
@@ -185,7 +194,7 @@ class GarminService:
         }
 
     def login(self, email: str, password: str) -> dict[str, Any]:
-        self.token_dir.mkdir(parents=True, exist_ok=True)
+        self._ensure_token_dir()
         client = Garmin(email=email, password=password, return_on_mfa=True)
         try:
             mfa_status, client_state = client.login(tokenstore=str(self.token_dir))
@@ -224,7 +233,7 @@ class GarminService:
         state = self._pending_mfa_state
         try:
             client.resume_login(state, code.strip())
-            self.token_dir.mkdir(parents=True, exist_ok=True)
+            self._ensure_token_dir()
             client.client.dump(str(self.token_dir))
         except Exception as exc:
             raise RuntimeError(f"MFA verification failed: {exc}") from exc
